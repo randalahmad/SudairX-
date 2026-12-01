@@ -753,3 +753,6 @@ footer.sx-footer{
 .cooperation-signature-space:has(.sig-img-stamp) { flex-wrap: nowrap; }
 .cooperation-signature-space .sig-img-signature { min-width: 0; flex-shrink: 1; }
 .cooperation-signature-space .sig-img-stamp { flex-shrink: 0; }
+/* توحيد الشكل مع اتفاقية التعاون: التوقيع في منتصف الختم عموديًا. */
+.sig-affix, .fixed-company-signature { align-items: center; }
+.sig-affix .sig-img-signature, .fixed-company-signature .sig-img-signature { margin-bottom: 0; }
