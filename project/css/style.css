@@ -745,3 +745,11 @@ footer.sx-footer{
   .consultant-table th, .consultant-table td { padding: 6px; }
   .consultant-section h3, .consultant-appendix h2, .consultant-draft { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+/* تقريب ختم الشركة من توقيع الممثل بتداخل جزئي (يبقى التوقيع فوق الختم) للحد من محاولات الانتحال. */
+.sig-affix .sig-img-stamp,
+.fixed-company-signature .sig-img-stamp,
+.cooperation-signature-space .sig-img-stamp { margin-inline-start: -52px; }
+.cooperation-signature-space:has(.sig-img-stamp) { gap: 0; }
+.cooperation-signature-space:has(.sig-img-stamp) { flex-wrap: nowrap; }
+.cooperation-signature-space .sig-img-signature { min-width: 0; flex-shrink: 1; }
+.cooperation-signature-space .sig-img-stamp { flex-shrink: 0; }
