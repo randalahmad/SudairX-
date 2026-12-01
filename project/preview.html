@@ -29,7 +29,7 @@
       </div>
       <div class="group">
         <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ طباعة</button>
-        <button class="btn btn-orange btn-sm" id="downloadBtn">⬇️ تحميل PDF</button>
+        <button class="btn btn-orange btn-sm" id="downloadBtn">⬇️ تصدير PDF</button>
       </div>
     </div>
 
@@ -37,18 +37,18 @@
       لم يتم العثور على هذه الاتفاقية. <a href="index.html">العودة للرئيسية</a>
     </div>
 
-    <div class="doc-wrapper" id="docWrapper"></div>
+    <p class="badge-info no-print">لتصدير نسخة واضحة: اضغط «تصدير PDF»، ثم اختر «حفظ كـ PDF» من نافذة الطباعة. على الآيفون يمكنك مشاركة معاينة الطباعة وحفظها في «الملفات».</p><div class="doc-wrapper" id="docWrapper"></div>
   </main>
 
   <footer class="sx-footer no-print">© <span id="year"></span> سدير إكس — منصة الاتفاقيات الداخلية</footer>
 
-  <script src="js/vendor-html2pdf.min.js"></script>
+  <script src="js/export-pdf.js"></script>
   <script src="js/assets-inline.js"></script>
   <script src="js/company-config.js"></script>
   <script src="js/contract-fields.js"></script>
   <script src="js/storage.js"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/contract-template.js"></script>
+  <script src="js/utils.js"></script><script src="js/company-details.js"></script>
+  <script src="js/contract-template.js"></script><script src="js/cooperation.js"></script><script src="js/consultants.js"></script>
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -57,24 +57,15 @@
     const contract = id ? SXStore.getById(id) : null;
 
     if (!contract){
-      document.getElementById("notFound").style.display = "block";
+      document.getElementById("notFound").style.display = "block"; document.getElementById("downloadBtn").disabled = true;
     } else {
       document.getElementById("editBtn").href = "create.html?id=" + contract.id;
 
       // المنصة بالكامل مخصصة لنوع مستند واحد فقط: اتفاقية داخلية.
-      document.getElementById("docWrapper").innerHTML = sxBuildAgreementHTML(contract.data, SX_COMPANY);
+      document.getElementById("docWrapper").innerHTML = (contract.data.agreementType === "consultant" ? sxBuildConsultantHTML(contract.data, SX_COMPANY) : contract.data.agreementType === "cooperation" ? sxBuildCooperationHTML(contract.data, SX_COMPANY) : sxBuildAgreementHTML(contract.data, SX_COMPANY));
 
-      document.getElementById("downloadBtn").addEventListener("click", () => {
-        const el = document.getElementById("contractSheet");
-        const fileName = `اتفاقية-${contract.data.employeeName || "اتفاقية"}-${contract.data.refNumber || ""}.pdf`;
-        html2pdf().set({
-          margin: 0,
-          filename: fileName,
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-          pagebreak: { mode: ["css", "legacy"] }
-        }).from(el).save();
+      document.getElementById("downloadBtn").addEventListener("click", event => {
+        sxExportPDF(event.currentTarget, `اتفاقية-${contract.data.employeeName || "اتفاقية"}-${contract.data.refNumber || ""}.pdf`);
       });
     }
   </script>

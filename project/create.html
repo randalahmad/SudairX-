@@ -26,7 +26,7 @@
     </div>
 
     <div class="badge-info">
-      ℹ️ بيانات شركة سدير إكس (الطرف الأول) ثابتة ومُعبّأة تلقائيًا من ملف الإعدادات <code>js/company-config.js</code>. عبّئ بيانات الطرف الثاني والدور والمهام والمقابل المالي أدناه، ثم أنشئ الاتفاقية ومعاينتها.
+      بيانات سدير إكس ثابتة وتُضاف تلقائيًا إلى الاتفاقية. عبّئ بيانات الطرف الثاني وتفاصيل الاتفاقية فقط.
     </div>
 
     <div class="ia-notice-box" id="iaNoticeBox">
@@ -35,7 +35,7 @@
       <div class="en">This platform is intended solely to create internal agreements organizing roles, tasks, responsibilities, and arrangements between the parties — it is not an employment contracts platform.</div>
     </div>
 
-    <form id="contractForm"></form>
+    <section class="form-card" aria-labelledby="companyTitle"><h3 id="companyTitle">بيانات سدير إكس — الطرف الأول</h3><p class="field-note">بيانات ثابتة تُضاف تلقائيًا إلى الاتفاقية</p><div id="companyDetails"></div></section><form id="contractForm"></form>
 
     <div class="form-actions">
       <a href="index.html" class="btn btn-secondary">إلغاء</a>
@@ -49,13 +49,30 @@
   <script src="js/company-config.js"></script>
   <script src="js/contract-fields.js"></script>
   <script src="js/storage.js"></script>
-  <script src="js/utils.js"></script>
+  <script src="js/utils.js"></script><script src="js/company-details.js"></script><script src="js/cooperation.js"></script><script src="js/consultants.js"></script>
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
 
+    document.getElementById("companyDetails").innerHTML = sxCompanyDetailsHTML(SX_COMPANY);
     const params = new URLSearchParams(location.search);
     const editId = params.get("id");
     let existing = editId ? SXStore.getById(editId) : null;
+    const isCooperation = existing ? existing.data.agreementType === 'cooperation' : params.get('type') === 'cooperation';
+    const isConsultant = existing ? existing.data.agreementType === 'consultant' : params.get('type') === 'consultant';
+    const sections = isConsultant ? SX_CONSULTANT_SECTIONS : (isCooperation ? SX_COOPERATION_SECTIONS : SX_AGREEMENT_SECTIONS);
+    if (isConsultant) {
+      document.title = SX_CONSULTANT_TITLE;
+      document.getElementById('pageTitle').textContent = SX_CONSULTANT_TITLE;
+      document.querySelector('.badge-info').textContent = 'بيانات سدير إكس ثابتة. أدخل بيانات المستشار والمتغيرات المالية لمعاينة البنود الثلاثة عشر والملحق المالي.';
+      document.getElementById('iaNoticeBox').textContent = '';
+      document.getElementById('submitBtn').textContent = 'حفظ المسودة ومعاينتها ←';
+    }
+    if (isCooperation) {
+      document.title = 'اتفاقية تعاون — سدير إكس';
+      document.getElementById('pageTitle').textContent = 'إنشاء اتفاقية تعاون';
+      document.querySelector('.badge-info').textContent = 'الطرف الأول: ' + SX_COMPANY.nameAr + '. أدخل بيانات الشريك وتفاصيل التعاون والبنود المتفق عليها، ثم يقرأها الشريك ويسجل موافقته.';
+      document.getElementById('iaNoticeBox').textContent = 'تُحفظ البيانات والموافقة في هذا المتصفح فقط. عند تعديل الاتفاقية يلزم تسجيل موافقة جديدة على البيانات والبنود المعدّلة.';
+    }
 
     if (existing) {
       document.getElementById("pageTitle").textContent = "تعديل الاتفاقية";
@@ -63,19 +80,19 @@
     }
 
     function buildOptions(field, currentValue){
-      const list = SX_OPTIONS[field.options] || [];
+      const list = Array.isArray(field.options) ? field.options : (SX_OPTIONS[field.options] || []);
       return list.map(o => `<option value="${o.value}" ${o.value === currentValue ? "selected" : ""}>${o.ar}</option>`).join("");
     }
 
     function fieldHTML(field, value){
-      const req = field.required ? "required" : "";
+      const req = (!isConsultant && field.required) ? "required" : "";
       const dependsAttr = field.dependsOn ? `data-depends-field="${field.dependsOn.field}" data-depends-value="${field.dependsOn.value}"` : "";
 
       // مربعات الاختيار (checkbox) لها بنية مختلفة تمامًا (التسمية تُحيط
       // بالحقل بدل أن تسبقه)، ولذلك تُعالَج بشكل مستقل هنا. تُستخدم حاليًا
       // فقط لحقل الإقرار الإلزامي في مخطط الاتفاقية الداخلية.
       if (field.type === "checkbox"){
-        const checked = value ? "checked" : "";
+        const checked = field.id !== "partnerConsent" && value ? "checked" : "";
         const warnBox = field.warnNote ? `<div class="field-warning-box">${field.warnNote}</div>` : "";
         return `<div class="field field-checkbox" ${dependsAttr}>
           ${warnBox}
@@ -93,17 +110,18 @@
           ${buildOptions(field, value)}
         </select>`;
       } else if (field.type === "textarea"){
-        inputHTML = `<textarea id="${field.id}" name="${field.id}" ${req}>${value || ""}</textarea>`;
+        inputHTML = `<textarea id="${field.id}" name="${field.id}" ${req}>${SXUtils.esc(value || "")}</textarea>`;
       } else {
         const type = field.type || "text";
+        const stepAttr = field.step ? `step="${field.step}"` : "";
         const minmax = (field.min !== undefined ? `min="${field.min}"` : "") + " " + (field.max !== undefined ? `max="${field.max}"` : "");
-        inputHTML = `<input type="${type}" id="${field.id}" name="${field.id}" value="${value !== undefined && value !== null ? value : ""}" ${req} ${minmax} />`;
+        inputHTML = `<input type="${type}" id="${field.id}" name="${field.id}" value="${SXUtils.esc(value !== undefined && value !== null ? value : "")}" ${req} ${minmax} ${stepAttr} />`;
       }
 
-      const note = field.note ? `<div class="field-note">${field.note}</div>` : "";
+      const note = (!isConsultant && field.note) ? `<div class="field-note">${field.note}</div>` : "";
 
       return `<div class="field" ${dependsAttr}>
-        <label for="${field.id}">${field.label}${field.required ? " *" : ""}</label>
+        <label for="${field.id}">${field.label}${(!isConsultant && field.required) ? " *" : ""}</label>
         ${inputHTML}
         ${field.id === "nationality" ? `<input type="text" id="nationalityOther" placeholder="اكتب الجنسية" style="display:none;margin-top:6px;" />` : ""}
         ${note}
@@ -111,7 +129,7 @@
     }
 
     function getDefault(sectionId, field){
-      if (existing) return existing.data[field.id];
+      if (existing) return existing.data[field.id] ?? (field.id === "partnerType" ? "organization" : "");
       if (field.id === "refNumber") return SXStore.nextRefNumber(SX_COMPANY.referencePrefix);
       if (field.id === "executionDate" || field.id === "startDate") return SXUtils.todayISO();
       if (field.id === "executionLocation") return SX_COMPANY.defaults.executionLocationAr;
@@ -135,6 +153,10 @@
     // إظهار/إخفاء الحقول المرتبطة بشرط (dependsOn) — تُفحص على مستوى
     // المستند بالكامل بغض النظر عن القسم أو المخطط الذي يظهر حاليًا.
     function refreshDependents(){
+      if (isCooperation) {
+        const isPerson = document.getElementById('partnerType').value === 'person';
+        document.querySelector('label[for="employeeName"]').textContent = (isPerson ? 'اسم الشخص' : 'اسم الجهة') + ' *';
+      }
       document.querySelectorAll("[data-depends-field]").forEach(el => {
         const depField = el.getAttribute("data-depends-field");
         const depValue = el.getAttribute("data-depends-value");
@@ -167,23 +189,36 @@
     // لا يوجد أي نوع مستند آخر ولا أي منطق تبديل بينها.
     function renderForm(){
       const form = document.getElementById("contractForm");
-      form.innerHTML = renderSectionsHTML(SX_AGREEMENT_SECTIONS);
+      form.innerHTML = renderSectionsHTML(sections);
       form.querySelectorAll("select").forEach(sel => sel.addEventListener("change", refreshDependents));
       refreshDependents();
       wireNationalityOther();
     }
 
     renderForm();
+    document.getElementById('contractForm').addEventListener('input', event => {
+      if (isCooperation && event.target.id !== 'partnerConsent') document.getElementById('partnerConsent').checked = false;
+    });
 
+    document.getElementById('contractForm').addEventListener('change', event => {
+      if (isCooperation && event.target.id === 'partnerType') document.getElementById('partnerConsent').checked = false;
+    });
     document.getElementById("submitBtn").addEventListener("click", () => {
       const form = document.getElementById("contractForm");
       if (!form.reportValidity()) return;
+      if (isCooperation) {
+        const missing = Array.from(form.querySelectorAll('[required]:not([type="checkbox"]):not(:disabled)')).find(el => !el.value.trim());
+        if (missing) { alert('يرجى تعبئة جميع الحقول المطلوبة.'); missing.focus(); return; }
+        if (document.getElementById('endDate').value && document.getElementById('endDate').value < document.getElementById('startDate').value) {
+          alert('تاريخ نهاية التعاون يجب ألا يسبق تاريخ البداية.'); return;
+        }
+      }
 
       const data = {};
-      SX_AGREEMENT_SECTIONS.forEach(section => {
+      sections.forEach(section => {
         section.fields.forEach(f => {
           const el = document.getElementById(f.id);
-          if (!el) return;
+          if (!el || el.disabled) return;
           data[f.id] = f.type === "checkbox" ? el.checked : el.value;
         });
       });
@@ -191,8 +226,24 @@
       if (natOther) data.nationalityOther = natOther.value;
 
       const contract = existing || { id: SXStore.newId() };
+      if (isCooperation) {
+        data.agreementType = 'cooperation';
+        data.consentAt = new Date().toISOString();
+        data.consentText = SX_COOPERATION_CONSENT;
+      }
+      if (isConsultant) {
+        const error = sxValidateConsultant(data);
+        if (error) { alert(error); return; }
+        data.agreementType = 'consultant';
+        data.templateVersion = SX_CONSULTANT_VERSION;
+        data.reviewStatus = 'draft';
+        data.iban = String(data.iban || '').replace(/\s/g, '').toUpperCase();
+        data.consultantPercent = 60;
+        data.platformPercent = 40;
+        data.payoutDays = 15;
+      }
       contract.data = data;
-      SXStore.save(contract);
+      try { SXStore.save(contract); } catch (error) { alert("تعذر حفظ الاتفاقية. تحقق من سماح المتصفح بالتخزين وتوفر المساحة ثم أعد المحاولة."); return; }
 
       location.href = "preview.html?id=" + contract.id;
     });

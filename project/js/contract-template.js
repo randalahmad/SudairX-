@@ -29,7 +29,7 @@
  */
 
 function sxRow(labelAr, labelEn, valueAr, valueEn) {
-  if (valueEn === undefined || valueEn === null || valueEn === "") valueEn = valueAr;
+  if (valueEn === undefined || valueEn === null || valueEn === "") valueEn = "";
   const vAr = SXUtils.esc(valueAr);
   const vEn = SXUtils.esc(valueEn);
   // ملاحظة: التسمية والقيمة داخل عنصرين منفصلين (span/b) وليس نصًا متصلًا،
@@ -95,7 +95,7 @@ function sxNumberedBlock(labelAr, labelEn, text, emptyAr, emptyEn) {
       <div class="en"><b>${labelEn}</b></div>
       <div class="ar"><b>${labelAr}</b></div>
     </div>`;
-  const rows = items.map((line, i) => sxClause(String(i + 1), U.esc(line), U.esc(line))).join("");
+  const rows = items.map((line, i) => sxClause(String(i + 1), U.esc(line), "")).join("");
   return label + rows;
 }
 
@@ -207,7 +207,7 @@ function sxBuildAgreementHTML(d, company) {
           ${sxRow("مكان أداء المهام", "Place of Performance", d.workLocation)}
           ${sxRow("طبيعة العمل", "Work Nature", workNatureAr, workNatureEn)}
         </table>
-        ${d.roleDescription ? sxNoteBlock("الدور", "Role", U.esc(d.roleDescription), U.esc(d.roleDescription)) : ""}
+        ${d.roleDescription ? sxNoteBlock("الدور", "Role", U.esc(d.roleDescription), "") : ""}
       </div>
 
       <div class="doc-section">
@@ -222,7 +222,7 @@ function sxBuildAgreementHTML(d, company) {
           ${sxRow("تاريخ البداية", "Start Date", U.formatDate(d.startDate))}
           ${sxRow("تاريخ النهاية", "End Date", d.endDate ? U.formatDate(d.endDate) : "غير محددة", d.endDate ? U.formatDate(d.endDate) : "Not specified")}
         </table>
-        ${d.durationNote ? sxNoteBlock("ملاحظات", "Notes", U.esc(d.durationNote), U.esc(d.durationNote)) : ""}
+        ${d.durationNote ? sxNoteBlock("ملاحظات", "Notes", U.esc(d.durationNote), "") : ""}
       </div>
 
       <div class="doc-section">
@@ -240,13 +240,13 @@ function sxBuildAgreementHTML(d, company) {
           ${sxRow("دورية الدفع", "Payment Frequency", d.considerationFrequency)}
           ${d.considerationDueDate ? sxRow("تاريخ الاستحقاق", "Due Date", d.considerationDueDate) : ""}
         </table>
-        ${d.considerationNote ? sxNoteBlock("ملاحظات", "Notes", U.esc(d.considerationNote), U.esc(d.considerationNote)) : ""}
+        ${d.considerationNote ? sxNoteBlock("ملاحظات", "Notes", U.esc(d.considerationNote), "") : ""}
       </div>
 
       <div class="doc-section">
         ${sxSectionTitle("٩. المزايا الإضافية", "9. Additional Benefits")}
         ${d.additionalBenefits
-          ? sxNoteBlock("المزايا الإضافية", "Additional Benefits", U.esc(d.additionalBenefits), U.esc(d.additionalBenefits))
+          ? sxNoteBlock("المزايا الإضافية", "Additional Benefits", U.esc(d.additionalBenefits), "")
           : sxNoteBlock("المزايا الإضافية", "Additional Benefits", "لا توجد مزايا إضافية متفق عليها.", "No additional benefits agreed.")}
       </div>
 
@@ -258,21 +258,22 @@ function sxBuildAgreementHTML(d, company) {
 
       <div class="doc-section">
         ${sxSectionTitle("١١. السرية", "11. Confidentiality")}
-        ${sxNoteBlock("شروط السرية", "Confidentiality Terms", U.esc(d.confidentialityTerms), U.esc(d.confidentialityTerms))}
+        ${sxNoteBlock("شروط السرية", "Confidentiality Terms", U.esc(d.confidentialityTerms), "")}
       </div>
 
       <div class="doc-section">
         ${sxSectionTitle("١٢. إنهاء الاتفاقية", "12. Termination of the Agreement")}
-        ${sxNoteBlock("آلية الإنهاء", "Termination Mechanism", U.esc(d.terminationMechanism), U.esc(d.terminationMechanism))}
+        ${sxNoteBlock("آلية الإنهاء", "Termination Mechanism", U.esc(d.terminationMechanism), "")}
       </div>
 
       <div class="doc-section">
         ${sxSectionTitle("١٣. أحكام عامة", "13. General Provisions")}
         ${d.generalProvisionsNote
-          ? sxNoteBlock("ملاحظات", "Notes", U.esc(d.generalProvisionsNote), U.esc(d.generalProvisionsNote))
+          ? sxNoteBlock("ملاحظات", "Notes", U.esc(d.generalProvisionsNote), "")
           : sxNoteBlock("ملاحظات", "Notes", "لا توجد أحكام إضافية.", "No additional provisions.")}
       </div>
 
+      <div class="acknowledgment-signatures">
       <div class="doc-section">
         ${sxSectionTitle("١٤. الإقرار", "Acknowledgment")}
         <div class="doc-clause">
@@ -301,6 +302,7 @@ function sxBuildAgreementHTML(d, company) {
 
     </div>
 
+    </div>
     <div class="doc-footer">
       <span>اتفاقية رقم ${U.esc(d.refNumber)} — تم إنشاؤها عبر منصة الاتفاقيات الداخلية سدير إكس بتاريخ ${U.formatDate(U.todayISO())}</span>
       <span>Sudair X Internal Agreements Platform</span>

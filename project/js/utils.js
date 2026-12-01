@@ -29,7 +29,7 @@ const SXUtils = {
   esc(str) {
     if (str === undefined || str === null) return "";
     return String(str)
-      .replaceAll("&", "&amp;")
+      .replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#39;")
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;");
   },

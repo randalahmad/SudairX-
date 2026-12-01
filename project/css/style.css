@@ -32,6 +32,34 @@
   --font: 'Cairo', 'Tahoma', sans-serif;
 }
 
+/* اتفاقية المستشارين: عرض البنود والبيانات فقط بدون ملاحظات إرشادية */
+.consultant-sheet .consultant-draft,
+.consultant-sheet .doc-footer,
+.consultant-sheet .titles p { display: none !important; }
+body:has(.consultant-sheet) .preview-toolbar ~ .badge-info { display: none !important; }
+
+/* العرض العربي: إخفاء الأعمدة والنصوص الإنجليزية من الاتفاقية المطبوعة */
+.contract-sheet .en,
+.contract-sheet .cell-en { display: none !important; }
+.contract-sheet .doc-clause { display: block; grid-template-columns: 1fr; }
+.contract-sheet .doc-table td.cell-ar { width: 100%; }
+
+/* RTL عربي كامل: يبقى عنوان القسم والبيانات بمحاذاة اليمين في الشاشة والطباعة */
+.contract-sheet .doc-section-title {
+  direction: rtl !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  text-align: right !important;
+}
+.contract-sheet .doc-table { direction: rtl !important; }
+.contract-sheet .doc-table td.cell-ar { direction: rtl !important; text-align: right !important; width: 100% !important; }
+@media print {
+  .contract-sheet .doc-section-title { direction: rtl !important; flex-direction: row !important; justify-content: flex-start !important; }
+  .contract-sheet .doc-table td.cell-en { display: none !important; }
+  .contract-sheet .doc-table td.cell-ar { display: table-cell !important; width: 100% !important; }
+  .contract-sheet .doc-table { direction: rtl !important; }
+}
+
 *{ box-sizing: border-box; }
 
 html,body{
@@ -530,6 +558,14 @@ img{ max-width:100%; display:block; }
   opacity:.92;
   margin-inline-start: -20px;
 }
+.fixed-company-signature{
+  position: relative;
+  height: 84px;
+  margin-top: 4px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
 
 .doc-footer{
   padding: 18px 34px 28px;
@@ -624,4 +660,88 @@ footer.sx-footer{
   .contract-sheet{ box-shadow:none; border-radius:0; max-width:none; }
   .doc-header{ -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .doc-section-title{ -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+.cooperation-detail { padding: 10px 16px; border-bottom: 1px solid var(--sx-border); overflow-wrap: anywhere; }
+.cooperation-text { white-space: pre-wrap; margin-top: 5px; }
+.hero .btn { margin: 6px; }
+.company-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 16px 0; }
+.company-details > div { min-width: 0; }
+.company-details dt { color: var(--sx-teal); font-size: .82rem; }
+.company-details dd { margin: 4px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .company-details { grid-template-columns: 1fr; } }
+.cooperation-signatures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.cooperation-signatures .sig-box { min-width: 0; overflow-wrap: anywhere; }
+.cooperation-signature-space { min-height: 125px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.cooperation-signature-space img { max-width: 100%; object-fit: contain; margin: 0; }
+@media (max-width: 480px) { .cooperation-signatures { gap: 8px; } .cooperation-signatures .sig-box { padding: 12px 8px; } }
+@media print { .cooperation-signatures { grid-template-columns: 1fr 1fr; break-inside: avoid; } }
+/* Arabic-only cooperation headings must not inherit the bilingual reversed flex row. */
+.cooperation-sheet { direction: rtl; }
+.cooperation-sheet .doc-body { text-align: right; }
+.cooperation-sheet .doc-section-title {
+  display: block;
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: isolate;
+}
+.cooperation-sheet .cooperation-detail { direction: rtl; text-align: right; }
+/* Native A4 pagination: retain shaped Arabic text instead of rasterizing it. */
+@page { size: A4; margin: 12mm; }
+@media print {
+  html, body { margin: 0; padding: 0; background: white; font-size: 12px; }
+  body > header, body > footer, .preview-toolbar, .no-print { display: none !important; }
+  .sx-container, .doc-wrapper { display: block; width: auto; max-width: none; margin: 0; padding: 0; }
+  .contract-sheet { display: block; width: 100%; max-width: none; overflow: visible; box-shadow: none; border-radius: 0; }
+  .doc-header { padding: 16px 20px; break-inside: avoid; }
+  .doc-header .titles { margin-top: 8px; }
+  .doc-intro { padding: 12px 0; }
+  .doc-body { padding: 0; }
+  .doc-section { margin-top: 16px; break-inside: auto; page-break-inside: auto; }
+  .doc-section-title { padding: 7px 12px; break-after: avoid; page-break-after: avoid; break-inside: avoid; }
+  .doc-clause { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; line-height: 1.8; margin: 8px 0; }
+  .doc-clause .ar { order: 0; direction: rtl; text-align: right; }
+  .doc-clause .en { direction: ltr; text-align: left; }
+  .doc-note { white-space: normal; }
+  .doc-note .ar, .doc-note .en { white-space: pre-line; }
+  .doc-table { table-layout: fixed; }
+  .doc-table tr { display: table-row; }
+  .doc-table td.cell-ar, .doc-table td.cell-en { display: table-cell; width: 50%; padding: 6px; }
+  .doc-clause, .doc-table tr, .cooperation-detail, .company-details > div {
+    break-inside: avoid; page-break-inside: avoid; overflow-wrap: anywhere;
+  }
+  p, .cooperation-text, .doc-clause > div { orphans: 3; widows: 3; }
+  .company-details { grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+  .doc-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; break-inside: avoid; page-break-inside: avoid; }
+  .doc-footer { margin-top: 16px; break-inside: avoid; }
+  .doc-header, .doc-section-title, .doc-note { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+@media print {
+  .acknowledgment-signatures { display: block; break-inside: avoid-page; page-break-inside: avoid; }
+  .acknowledgment-signatures .doc-section { break-after: avoid-page; page-break-after: avoid; }
+  .acknowledgment-signatures .doc-signatures { margin-top: 12px; }
+}
+/* Isolated consultant template: existing agreement styles are unchanged. */
+.consultant-sheet { direction: rtl; text-align: right; }
+.consultant-sheet .doc-header .titles h1 { font-size: 1.35rem; line-height: 1.8; }
+.consultant-sheet p, .consultant-sheet li { line-height: 1.9; white-space: pre-line; overflow-wrap: anywhere; }
+.consultant-section { margin-top: 22px; }
+.consultant-section h3, .consultant-appendix h2 { padding: 8px 12px; background: var(--sx-teal-light); border-inline-start: 4px solid var(--sx-teal); break-after: avoid; }
+.consultant-sheet ol { padding-inline-start: 25px; }
+.consultant-sheet li { margin-bottom: 8px; }
+.consultant-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.consultant-table th, .consultant-table td { padding: 9px; border-bottom: 1px solid var(--sx-border); text-align: right; overflow-wrap: anywhere; white-space: pre-line; }
+.consultant-table th { width: 32%; background: #f4f7f7; }
+.consultant-draft { color: #765018; background: #fff7e8; padding: 10px; }
+.consultant-sign-space { min-height: 60px; }
+.consultant-appendix { margin-top: 28px; }
+@media print {
+  .consultant-sheet { font-size: 10pt; }
+  .consultant-sheet p, .consultant-sheet li { line-height: 1.65; orphans: 3; widows: 3; }
+  .consultant-sheet p, .consultant-sheet li, .consultant-table tr { break-inside: avoid; }
+  .consultant-section { break-inside: auto; margin-top: 14px; }
+  .consultant-sheet .acknowledgment-signatures { break-inside: avoid-page; }
+  .consultant-appendix { break-before: page; }
+  .consultant-table th, .consultant-table td { padding: 6px; }
+  .consultant-section h3, .consultant-appendix h2, .consultant-draft { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
