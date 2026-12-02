@@ -40,8 +40,8 @@ const SX_COMPANY = {
   // الممثل النظامي الذي يوقّع نيابة عن الشركة
   representativeName: "خالد القرني",
   representativeIdNumber: "1122746637",
-  representativeCapacityAr: "مفوض",
-  representativeCapacityEn: "Delegator",
+  representativeCapacityAr: "الرئيس التنفيذي",
+  representativeCapacityEn: "Chief Executive Officer",
   representativeCapacityDocumentAr: "التفويض لدى الجهة",
   representativeCapacityDocumentEn: "Power of Attorney with the Entity",
 
