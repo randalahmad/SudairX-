@@ -806,3 +806,16 @@ footer.sx-footer{
 }
 html.sx-measure .doc-wrapper .contract-sheet { width: 210mm; max-width: 210mm; box-sizing: border-box; padding: 0 var(--sx-page-pad); }
 html.sx-measure .doc-wrapper .contract-sheet .doc-body { padding-inline: 0; }
+
+/* كل بند مع متطلباته: البند القصير (حتى نصف صفحة) لا يُقسم بين صفحتين، والطويل يبدأ عنوانه مع أول فقراته.
+   العلامة sx-keep-together تضعها js/export-pdf.js بعد قياس ارتفاع كل بند. */
+@media print {
+  .sx-keep-together { break-inside: avoid; page-break-inside: avoid; }
+  .consultant-section h3, .doc-section-title { break-after: avoid; page-break-after: avoid; }
+  .consultant-section h3 + p, .consultant-section h3 + ol > li:first-child, .doc-section-title + * { break-before: avoid; page-break-before: avoid; }
+  .consultant-sheet h3 + p, .consultant-sheet h3 + .company-details { break-before: avoid; page-break-before: avoid; }
+  .consultant-sheet h3 + p:has(+ .consultant-table) { break-after: avoid; page-break-after: avoid; }
+}
+@media print {
+  .consultant-section ol > li:last-child, .consultant-section > p:last-child { break-before: avoid; page-break-before: avoid; }
+}

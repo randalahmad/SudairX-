@@ -25,7 +25,6 @@ async function sxExportPDF(button, filename) {
 // measured at the A4 layout (210mm wide, 15mm side margins); scaled down only when taller than a page.
 function sxFitSinglePageBlocks() {
   const blocks = Array.from(document.querySelectorAll('.consultant-appendix, [data-fit-page]'));
-  if (!blocks.length) return;
   const root = document.documentElement;
   const probe = document.createElement('div');
   probe.style.cssText = 'position:absolute;visibility:hidden;height:267mm';  // A4 height minus 15mm top and bottom margins
@@ -38,6 +37,11 @@ function sxFitSinglePageBlocks() {
     block.style.zoom = '';
     const height = block.getBoundingClientRect().height;
     if (height > maxHeight) block.style.zoom = String(Math.floor((maxHeight / height) * 1000) / 1000);
+  });
+  // Keep each clause together with its items when it is at most half a page; longer clauses flow across pages.
+  const pageHeight = maxHeight + 40;
+  document.querySelectorAll('.consultant-section, .doc-body > .doc-section, .cooperation-sheet .doc-section').forEach(section => {
+    section.classList.toggle('sx-keep-together', section.getBoundingClientRect().height <= pageHeight * 0.5);
   });
   if (!hadMeasure) root.classList.remove('sx-measure');
 }
