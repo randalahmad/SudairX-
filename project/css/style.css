@@ -794,3 +794,15 @@ footer.sx-footer{
   .contract-sheet h2, .contract-sheet h3, .contract-sheet h4 { break-after: avoid; page-break-after: avoid; }
   .contract-sheet tr, .contract-sheet img, .sig-box { break-inside: avoid; page-break-inside: avoid; }
 }
+
+/* الملحق المالي في صفحة واحدة: جدول أكثر إحكامًا (في المعاينة وPDF معًا)، ويُصغَّر تلقائيًا إذا طالت النصوص (js/export-pdf.js). */
+.consultant-appendix h2 { margin: 0 0 8px; }
+.consultant-appendix > p { margin: 6px 0; line-height: 1.7; }
+.consultant-appendix .consultant-table th, .consultant-appendix .consultant-table td { padding: 5px 8px; line-height: 1.6; font-size: .9em; }
+@media print {
+  .consultant-appendix { break-inside: avoid; page-break-inside: avoid; }
+  .consultant-appendix .consultant-table th, .consultant-appendix .consultant-table td { padding: 5px 8px; }
+  .consultant-appendix > p { line-height: 1.7; }
+}
+html.sx-measure .doc-wrapper .contract-sheet { width: 210mm; max-width: 210mm; box-sizing: border-box; padding: 0 var(--sx-page-pad); }
+html.sx-measure .doc-wrapper .contract-sheet .doc-body { padding-inline: 0; }

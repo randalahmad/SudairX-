@@ -20,3 +20,27 @@ async function sxExportPDF(button, filename) {
     button.textContent = label;
   }
 }
+
+// Keep blocks marked to fit one page (the consultant financial appendix) on a single A4 page:
+// measured at the A4 layout (210mm wide, 15mm side margins); scaled down only when taller than a page.
+function sxFitSinglePageBlocks() {
+  const blocks = Array.from(document.querySelectorAll('.consultant-appendix, [data-fit-page]'));
+  if (!blocks.length) return;
+  const root = document.documentElement;
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;height:267mm';  // A4 height minus 15mm top and bottom margins
+  document.body.appendChild(probe);
+  const maxHeight = probe.getBoundingClientRect().height - 40;
+  probe.remove();
+  const hadMeasure = root.classList.contains('sx-measure');
+  root.classList.add('sx-measure');
+  blocks.forEach(block => {
+    block.style.zoom = '';
+    const height = block.getBoundingClientRect().height;
+    if (height > maxHeight) block.style.zoom = String(Math.floor((maxHeight / height) * 1000) / 1000);
+  });
+  if (!hadMeasure) root.classList.remove('sx-measure');
+}
+window.addEventListener('load', sxFitSinglePageBlocks);
+window.addEventListener('beforeprint', sxFitSinglePageBlocks);
+if (document.fonts) document.fonts.ready.then(sxFitSinglePageBlocks);
