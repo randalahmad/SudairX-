@@ -196,6 +196,14 @@
     }
 
     renderForm();
+    if (isConsultant) {
+      // تحديث نسبة سدير إكس تلقائيًا ليكون المجموع 100%
+      const cpIn = document.getElementById('consultantPercent'), ppIn = document.getElementById('platformPercent');
+      if (cpIn && ppIn) {
+        cpIn.addEventListener('input', () => { const v = Number(cpIn.value); if (cpIn.value !== '' && v > 0 && v < 100) ppIn.value = Math.round((100 - v) * 100) / 100; });
+        ppIn.addEventListener('input', () => { const v = Number(ppIn.value); if (ppIn.value !== '' && v > 0 && v < 100) cpIn.value = Math.round((100 - v) * 100) / 100; });
+      }
+    }
     document.getElementById('contractForm').addEventListener('input', event => {
       if (isCooperation && event.target.id !== 'partnerConsent') document.getElementById('partnerConsent').checked = false;
     });
@@ -238,8 +246,9 @@
         data.templateVersion = SX_CONSULTANT_VERSION;
         data.reviewStatus = 'draft';
         data.iban = String(data.iban || '').replace(/\s/g, '').toUpperCase();
-        data.consultantPercent = 60;
-        data.platformPercent = 40;
+        const percents = sxConsultantPercents(data);
+        data.consultantPercent = percents.c;
+        data.platformPercent = percents.p;
         data.payoutDays = 15;
       }
       contract.data = data;
