@@ -118,9 +118,9 @@
         inputHTML = `<input type="${type}" id="${field.id}" name="${field.id}" value="${SXUtils.esc(value !== undefined && value !== null ? value : "")}" ${req} ${minmax} ${stepAttr} />`;
       }
 
-      const note = (!isConsultant && field.note) ? `<div class="field-note">${field.note}</div>` : "";
+      const note = ((!isConsultant || field.clause) && field.note) ? `<div class="field-note">${field.note}</div>` : "";
 
-      return `<div class="field" ${dependsAttr}>
+      return `<div class="field${field.clause ? " full" : ""}" ${dependsAttr}>
         <label for="${field.id}">${field.label}${(!isConsultant && field.required) ? " *" : ""}</label>
         ${inputHTML}
         ${field.id === "nationality" ? `<input type="text" id="nationalityOther" placeholder="اكتب الجنسية" style="display:none;margin-top:6px;" />` : ""}
@@ -129,7 +129,7 @@
     }
 
     function getDefault(sectionId, field){
-      if (existing) return existing.data[field.id] ?? (field.id === "partnerType" ? "organization" : "");
+      if (existing) return existing.data[field.id] ?? (field.clause ? field.default : (field.id === "partnerType" ? "organization" : ""));
       if (field.id === "refNumber") return SXStore.nextRefNumber(SX_COMPANY.referencePrefix);
       if (field.id === "executionDate" || field.id === "startDate") return SXUtils.todayISO();
       if (field.id === "executionLocation") return SX_COMPANY.defaults.executionLocationAr;

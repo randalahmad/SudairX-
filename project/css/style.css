@@ -756,3 +756,4 @@ footer.sx-footer{
 /* توحيد الشكل مع اتفاقية التعاون: التوقيع في منتصف الختم عموديًا. */
 .sig-affix, .fixed-company-signature { align-items: center; }
 .sig-affix .sig-img-signature, .fixed-company-signature .sig-img-signature { margin-bottom: 0; }
+.field textarea[id^="clause"] { min-height: 220px; line-height: 1.9; }
