@@ -757,3 +757,40 @@ footer.sx-footer{
 .sig-affix, .fixed-company-signature { align-items: center; }
 .sig-affix .sig-img-signature, .fixed-company-signature .sig-img-signature { margin-bottom: 0; }
 .field textarea[id^="clause"] { min-height: 220px; line-height: 1.9; }
+
+/* ==== صفحة A4 موحدة للمعاينة وملف PDF (لكل أنواع الاتفاقيات) ====
+   الهوامش الجانبية داخل الورقة نفسها (وليست من إعداد الطباعة) حتى لا يُقص النص
+   إذا اختار المتصفح أو الطابعة «بلا هوامش». أبعاد الخط والمسافات في الطباعة
+   مطابقة للمعاينة، فتتوزع الأسطر بالطريقة نفسها. */
+:root { --sx-page-pad: 15mm; }
+@page { size: A4; margin: 15mm 0; }
+.contract-sheet { overflow-wrap: anywhere; }
+.contract-sheet ol { padding-inline-start: 2.2em; }
+@media screen and (min-width: 860px) {
+  .doc-wrapper .contract-sheet { width: 210mm; max-width: 210mm; min-height: 297mm; box-sizing: border-box; padding: var(--sx-page-pad); border-radius: 0; }
+  .doc-wrapper .contract-sheet .doc-body { padding-inline: 0; }
+  .doc-wrapper .contract-sheet .doc-footer { padding-inline: 0; }
+}
+@media print {
+  html, body { font-size: 16px; }
+  .contract-sheet { box-sizing: border-box; width: 100%; padding: 0 var(--sx-page-pad) !important; }
+  .doc-header { padding: 30px 34px 24px; break-after: avoid; }
+  .doc-header .titles { margin-top: 18px; }
+  .doc-intro { padding: 16px 34px; }
+  .doc-body { padding: 6px 0 34px; }
+  .doc-footer { margin-top: 0; padding-inline: 0; }
+  .doc-section { margin-top: 26px; }
+  .doc-section-title { padding: 9px 16px; }
+  .doc-clause { line-height: 2; margin: 12px 0; gap: 18px; }
+  .doc-note { white-space: pre-wrap; }
+  .doc-note .ar, .doc-note .en { white-space: inherit; }
+  .doc-table td, .doc-table td.cell-ar, .doc-table td.cell-en { padding: 9px 6px; }
+  .company-details { gap: 16px 24px; }
+  .doc-signatures, .acknowledgment-signatures .doc-signatures { gap: 30px; margin-top: 40px; }
+  .consultant-sheet { font-size: inherit; }
+  .consultant-sheet p, .consultant-sheet li { line-height: 1.9; }
+  .consultant-section { margin-top: 22px; }
+  .consultant-table th, .consultant-table td { padding: 9px; }
+  .contract-sheet h2, .contract-sheet h3, .contract-sheet h4 { break-after: avoid; page-break-after: avoid; }
+  .contract-sheet tr, .contract-sheet img, .sig-box { break-inside: avoid; page-break-inside: avoid; }
+}

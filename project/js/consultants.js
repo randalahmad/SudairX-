@@ -121,14 +121,20 @@ function sxConsultantClauseDefault(i, withNew) {
 function sxRenderClauseText(text, vars) {
   const e = SXUtils.esc;
   const fill = s => SX_CONSULTANT_CLAUSE_TOKENS.reduce((out, t) => out.split(t).join(e(vars[t] == null ? '' : vars[t])), e(s));
-  let html = '';
+  let html = '', count = 0;
   String(text).replace(/\r/g, '').split(/\n[ \t]*\n/).forEach(block => {
     let items = [], para = [];
-    const flushItems = () => { if (items.length) html += `<ol>${items.map(s => `<li>${fill(s)}</li>`).join('')}</ol>`; items = []; };
+    // Numbering continues across the whole clause: a later list starts where the previous one stopped.
+    const flushItems = () => { if (items.length) html += `<ol${count ? ` start="${count + 1}"` : ''}>${items.map(s => `<li>${fill(s)}</li>`).join('')}</ol>`; count += items.length; items = []; };
     const flushPara = () => { const s = para.join('\n').trim(); if (s) html += `<p>${fill(s)}</p>`; para = []; };
     block.split('\n').forEach(line => {
-      const m = line.match(/^\s*[-•]\s+(.*)$/);
-      if (m) { flushPara(); items.push(m[1].trim()); } else if (line.trim()) { flushItems(); para.push(line.trim()); }
+      // A list item starts with "-" or "•", with or without a following space ("- نص" or "-نص").
+      const m = line.match(/^\s*[-•]\s*(\S.*)$/);
+      if (m) { flushPara(); items.push(m[1].trim()); }
+      else if (!line.trim()) return;
+      // A line written directly under an item (no blank line) continues that same item.
+      else if (items.length) items[items.length - 1] += '\n' + line.trim();
+      else para.push(line.trim());
     });
     flushPara(); flushItems();
   });
